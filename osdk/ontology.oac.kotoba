@@ -1,0 +1,108 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isic-0510
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.hardcoalminingops.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-0510")
+  (:iri-base "https://itonami.cloud/ns/hard-coal-mining-ops#")
+
+  (class :hard-coal-mining-ops/CoalProductionRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:hard-coal-mining-ops/DomainGovernedArtifact])
+    (:primary-key :hard-coal-mining-ops/entityId)
+    (:required [:hard-coal-mining-ops/entityId :hard-coal-mining-ops/shiftDate :hard-coal-mining-ops/shiftType :hard-coal-mining-ops/tonnageExtracted :hard-coal-mining-ops/equipmentUtilizationPercent :hard-coal-mining-ops/crewHeadcount :hard-coal-mining-ops/notes])
+    (:invariant "The CoalMiningGovernor state machine must never autonomously approve a safety-critical decision; all safety concerns must be routed to a hum")
+    (:meaning "governor"))
+
+  (class :hard-coal-mining-ops/MaintenanceSchedule
+    (:extends [:kotoba/Resource])
+    (:implements [:hard-coal-mining-ops/DomainGovernedArtifact])
+    (:primary-key :hard-coal-mining-ops/entityId)
+    (:required [:hard-coal-mining-ops/entityId :hard-coal-mining-ops/equipmentId :hard-coal-mining-ops/maintenanceType :hard-coal-mining-ops/scheduledStart :hard-coal-mining-ops/scheduledEnd :hard-coal-mining-ops/completed :hard-coal-mining-ops/estimatedCost])
+    (:invariant "Every CoalProductionRecord must have a valid shiftDate and non-negative tonnageExtracted before entering the advise phase of the state graph")
+    (:meaning "intake"))
+
+  (class :hard-coal-mining-ops/SafetyConcern
+    (:extends [:kotoba/Resource])
+    (:implements [:hard-coal-mining-ops/DomainGovernedArtifact])
+    (:primary-key :hard-coal-mining-ops/entityId)
+    (:required [:hard-coal-mining-ops/entityId :hard-coal-mining-ops/concernType :hard-coal-mining-ops/severityLevel :hard-coal-mining-ops/reportedAt :hard-coal-mining-ops/reportedBy :hard-coal-mining-ops/routedToHuman :hard-coal-mining-ops/resolutionNotes])
+    (:invariant "A MaintenanceSchedule with severityLevel >= 4 on any linked SafetyConcern must block new maintenance scheduling until the concern is resolve")
+    (:meaning "advisor"))
+
+  (class :hard-coal-mining-ops/CoalShipment
+    (:extends [:kotoba/Resource])
+    (:implements [:hard-coal-mining-ops/DomainGovernedArtifact])
+    (:primary-key :hard-coal-mining-ops/entityId)
+    (:required [:hard-coal-mining-ops/entityId :hard-coal-mining-ops/destinationFacility :hard-coal-mining-ops/carrierName :hard-coal-mining-ops/tonnageOrdered :hard-coal-mining-ops/tonnageDispatched :hard-coal-mining-ops/dispatchedAt :hard-coal-mining-ops/status])
+    (:invariant "A CoalShipment cannot transition to dispatched status unless all linked SafetyConcerns have been routed to a human and no critical (severity")
+    (:meaning "commit"))
+
+  (class :hard-coal-mining-ops/GovernorDecision
+    (:extends [:kotoba/Resource])
+    (:implements [:hard-coal-mining-ops/DomainGovernedArtifact])
+    (:primary-key :hard-coal-mining-ops/entityId)
+    (:required [:hard-coal-mining-ops/entityId :hard-coal-mining-ops/decisionNode :hard-coal-mining-ops/decisionOutcome :hard-coal-mining-ops/decidedAt :hard-coal-mining-ops/humanApprovalRequired :hard-coal-mining-ops/rationale])
+    (:invariant "Every GovernorDecision must be immutable once written; no update action may modify an existing GovernorDecision record.")
+    (:meaning "audit"))
+
+  (relation :hard-coal-mining-ops/productionRecordForShipment
+    (:from :hard-coal-mining-ops/CoalProductionRecord)
+    (:to :hard-coal-mining-ops/CoalShipment)
+    (:foreign-key :hard-coal-mining-ops/entityId))
+
+  (relation :hard-coal-mining-ops/maintenanceForProductionRecord
+    (:from :hard-coal-mining-ops/MaintenanceSchedule)
+    (:to :hard-coal-mining-ops/CoalProductionRecord)
+    (:foreign-key :hard-coal-mining-ops/entityId))
+
+  (relation :hard-coal-mining-ops/safetyConcernForShipment
+    (:from :hard-coal-mining-ops/SafetyConcern)
+    (:to :hard-coal-mining-ops/CoalShipment)
+    (:foreign-key :hard-coal-mining-ops/entityId))
+
+  (relation :hard-coal-mining-ops/governorDecisionForProductionRecord
+    (:from :hard-coal-mining-ops/GovernorDecision)
+    (:to :hard-coal-mining-ops/CoalProductionRecord)
+    (:foreign-key :hard-coal-mining-ops/entityId))
+
+  (relation :hard-coal-mining-ops/governorDecisionForSafetyConcern
+    (:from :hard-coal-mining-ops/GovernorDecision)
+    (:to :hard-coal-mining-ops/SafetyConcern)
+    (:foreign-key :hard-coal-mining-ops/entityId))
+
+  (action :hard-coal-mining-ops/log-production-shift
+    (:target :hard-coal-mining-ops/CoalProductionRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new CoalProductionRecord capturing shift tonnage, equipment utilization, and crew data for a given shift."))
+
+  (action :hard-coal-mining-ops/schedule-maintenance
+    (:target :hard-coal-mining-ops/MaintenanceSchedule)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates or updates a MaintenanceSchedule entry for a piece of mining equipment, setting the maintenance window and type."))
+
+  (action :hard-coal-mining-ops/flag-safety-concern
+    (:target :hard-coal-mining-ops/SafetyConcern)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new SafetyConcern record and automatically routes it to a human reviewer; no autonomous safety decision is made."))
+
+  (action :hard-coal-mining-ops/dispatch-shipment
+    (:target :hard-coal-mining-ops/CoalShipment)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Updates a CoalShipment to in-transit status, recording the dispatch timestamp and carrier assignment."))
+
+  (action :hard-coal-mining-ops/record-governor-decision
+    (:target :hard-coal-mining-ops/GovernorDecision)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Appends an immutable audit-ledger entry to the GovernorDecision log, capturing the state-machine node, outcome, and rationale."))
+
+)
