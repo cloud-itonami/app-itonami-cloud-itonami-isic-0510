@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { CoalProductionRecord } from './CoalProductionRecord.js';
-import type { SafetyConcern } from './SafetyConcern.js';
+import type { Isic0510ConceptNode } from './Isic0510ConceptNode.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -16,34 +15,40 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace CoalShipment {
+export namespace Isic0510CrosswalkEdge {
   export type PropertyKeys =
-    | 'carrierName'
+    | 'canonicalTargetId'
+    | 'conceptNodeId'
     | 'createdAt'
-    | 'destinationFacility'
-    | 'dispatchedAt'
+    | 'crosswalkEdgeId'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'status'
-    | 'tonnageDispatched'
-    | 'tonnageOrdered'
+    | 'mappingRelation'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'targetConceptCode'
+    | 'targetSchemeCode'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly productionRecords: $SingleLinkAccessor<CoalProductionRecord>;
-    readonly safetyConcerns: $SingleLinkAccessor<SafetyConcern>;
+    readonly sourceConcept: $SingleLinkAccessor<Isic0510ConceptNode>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CarrierName'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly carrierName: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConceptNodeId'
+     */
+    readonly conceptNodeId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -53,27 +58,15 @@ export namespace CoalShipment {
     /**
      *   property status: active
      *
-     *   display name: 'DestinationFacility'
+     *   display name: 'CrosswalkEdgeId'
      */
-    readonly destinationFacility: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DispatchedAt'
-     */
-    readonly dispatchedAt: $PropType['timestamp'] | undefined;
+    readonly crosswalkEdgeId: $PropType['string'];
     /**
      *   property status: active
      *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -89,21 +82,33 @@ export namespace CoalShipment {
     /**
      *   property status: active
      *
-     *   display name: 'Status'
+     *   display name: 'MappingRelation'
      */
-    readonly status: $PropType['string'] | undefined;
+    readonly mappingRelation: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TonnageDispatched'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly tonnageDispatched: $PropType['double'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TonnageOrdered'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly tonnageOrdered: $PropType['double'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetConceptCode'
+     */
+    readonly targetConceptCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetSchemeCode'
+     */
+    readonly targetSchemeCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -119,35 +124,35 @@ export namespace CoalShipment {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<CoalShipment, CoalShipment.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isic0510CrosswalkEdge, Isic0510CrosswalkEdge.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof CoalShipment.Props = keyof CoalShipment.Props,
-  > = $Osdk.Instance<CoalShipment, OPTIONS, K>;
+    K extends keyof Isic0510CrosswalkEdge.Props = keyof Isic0510CrosswalkEdge.Props,
+  > = $Osdk.Instance<Isic0510CrosswalkEdge, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof CoalShipment.Props = keyof CoalShipment.Props,
+    K extends keyof Isic0510CrosswalkEdge.Props = keyof Isic0510CrosswalkEdge.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface CoalShipment extends $ObjectTypeDefinition {
+export interface Isic0510CrosswalkEdge extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'CoalShipment';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Isic0510CrosswalkEdge';
+  primaryKeyApiName: 'crosswalkEdgeId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: CoalShipment.ObjectSet;
-    props: CoalShipment.Props;
-    linksType: CoalShipment.Links;
-    strictProps: CoalShipment.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'CoalShipment';
-    description: 'An outbound coal shipment order tracking tonnage, destination, carrier, and dispatch status for back-office coordination.';
-    displayName: 'Coal Shipment';
+    objectSet: Isic0510CrosswalkEdge.ObjectSet;
+    props: Isic0510CrosswalkEdge.Props;
+    linksType: Isic0510CrosswalkEdge.Links;
+    strictProps: Isic0510CrosswalkEdge.StrictProps;
+    requiredProps: 'crosswalkEdgeId';
+    apiName: 'Isic0510CrosswalkEdge';
+    description: 'Deterministic typed crosswalk link connecting ISIC-0510 concepts to external registries.';
+    displayName: 'ISIC-0510 Crosswalk Edge';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -155,25 +160,30 @@ export interface CoalShipment extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      productionRecords: $ObjectMetadata.Link<CoalProductionRecord, false>;
-      safetyConcerns: $ObjectMetadata.Link<SafetyConcern, false>;
+      sourceConcept: $ObjectMetadata.Link<Isic0510ConceptNode, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'crosswalkEdgeId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'CarrierName'
+       *   display name: 'CanonicalTargetId'
        */
-      carrierName: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConceptNodeId'
+       */
+      conceptNodeId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -183,27 +193,15 @@ export interface CoalShipment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DestinationFacility'
+       *   display name: 'CrosswalkEdgeId'
        */
-      destinationFacility: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DispatchedAt'
-       */
-      dispatchedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      crosswalkEdgeId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -219,21 +217,33 @@ export interface CoalShipment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Status'
+       *   display name: 'MappingRelation'
        */
-      status: $PropertyDef<'string', 'nullable', 'single'>;
+      mappingRelation: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TonnageDispatched'
+       *   display name: 'OntologyVerificationState'
        */
-      tonnageDispatched: $PropertyDef<'double', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TonnageOrdered'
+       *   display name: 'RepositoryAnchorId'
        */
-      tonnageOrdered: $PropertyDef<'double', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetConceptCode'
+       */
+      targetConceptCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetSchemeCode'
+       */
+      targetSchemeCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -247,21 +257,21 @@ export interface CoalShipment extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.CoalShipment';
+    rid: 'ri.Isic0510CrosswalkEdge';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'crosswalkEdgeId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const CoalShipment = {
+export const Isic0510CrosswalkEdge = {
   type: 'object',
-  apiName: 'CoalShipment',
+  apiName: 'Isic0510CrosswalkEdge',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'crosswalkEdgeId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.CoalShipment',
+    rid: 'ri.Isic0510CrosswalkEdge',
   },
-} satisfies CoalShipment & { internalDoNotUseMetadata: { rid: string } } as CoalShipment;
+} satisfies Isic0510CrosswalkEdge & { internalDoNotUseMetadata: { rid: string } } as Isic0510CrosswalkEdge;
